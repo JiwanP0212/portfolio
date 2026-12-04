@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Photography | Jiwan Park</title>
   <meta name="description" content="Photography by Jiwan Park.">
-  <link rel="stylesheet" href="styles.css?v=64">
+  <link rel="stylesheet" href="styles.css?v=65">
   <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
   <script>document.documentElement.classList.add("film-on");</script>
   <noscript><style>.shot { opacity: 1 !important; transform: none !important; }</style></noscript>
@@ -41,7 +41,7 @@
       <div class="film-scroll" id="film-scroll" tabindex="0"><div class="film-track" id="film-track"></div></div>
       <div class="film-meta">
         <span id="film-count">1 / 14</span>
-        <span class="film-nav"><button class="arrow-btn" type="button" id="film-prev" aria-label="Previous photo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg></button><button class="arrow-btn" type="button" id="film-next" aria-label="Next photo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button></span>
+        <span class="film-nav"><button class="arrow-btn" data-dir="prev" type="button" id="film-prev" aria-label="Previous photo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg></button><button class="arrow-btn" data-dir="next" type="button" id="film-next" aria-label="Next photo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button></span>
       </div>
       <div class="film-bar"><span class="film-fill" id="film-fill"></span></div>
     </section>
@@ -49,19 +49,19 @@
     <section class="gallery-wrap row">
       <div class="gallery" id="gallery">
         <button class="shot" type="button" style="--ar:1.5" aria-label="Photo 1"></button>
-        <button class="shot" type="button" style="--ar:0.8" aria-label="Photo 2"></button>
-        <button class="shot" type="button" style="--ar:1" aria-label="Photo 3"></button>
+        <button class="shot" type="button" style="--ar:0.667" aria-label="Photo 2"></button>
+        <button class="shot" type="button" style="--ar:1.5" aria-label="Photo 3"></button>
         <button class="shot" type="button" style="--ar:0.667" aria-label="Photo 4"></button>
         <button class="shot" type="button" style="--ar:1.5" aria-label="Photo 5"></button>
-        <button class="shot" type="button" style="--ar:1.333" aria-label="Photo 6"></button>
-        <button class="shot" type="button" style="--ar:0.8" aria-label="Photo 7"></button>
+        <button class="shot" type="button" style="--ar:1.5" aria-label="Photo 6"></button>
+        <button class="shot" type="button" style="--ar:0.667" aria-label="Photo 7"></button>
         <button class="shot" type="button" style="--ar:1.5" aria-label="Photo 8"></button>
-        <button class="shot" type="button" style="--ar:1" aria-label="Photo 9"></button>
+        <button class="shot" type="button" style="--ar:0.667" aria-label="Photo 9"></button>
         <button class="shot" type="button" style="--ar:0.667" aria-label="Photo 10"></button>
-        <button class="shot" type="button" style="--ar:1.333" aria-label="Photo 11"></button>
+        <button class="shot" type="button" style="--ar:1.5" aria-label="Photo 11"></button>
         <button class="shot" type="button" style="--ar:1.5" aria-label="Photo 12"></button>
-        <button class="shot" type="button" style="--ar:0.8" aria-label="Photo 13"></button>
-        <button class="shot" type="button" style="--ar:1" aria-label="Photo 14"></button>
+        <button class="shot" type="button" style="--ar:0.667" aria-label="Photo 13"></button>
+        <button class="shot" type="button" style="--ar:1.5" aria-label="Photo 14"></button>
       </div>
     </section>
 
@@ -73,9 +73,9 @@
 
   <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
     <button class="lb-close" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>Close</button>
-    <button class="lb-nav prev arrow-btn" type="button" aria-label="Previous photo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg></button>
+    <button class="lb-nav prev arrow-btn" data-dir="prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg></button>
     <div class="lb-stage" id="lb-stage"></div>
-    <button class="lb-nav next arrow-btn" type="button" aria-label="Next photo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button>
+    <button class="lb-nav next arrow-btn" data-dir="next" type="button" aria-label="Next photo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button>
     <div class="lb-count" id="lb-count" aria-live="polite"></div>
   </div>
 
@@ -97,7 +97,7 @@
       }
     });
   </script>
-  <script src="gallery.js?v=9"></script>
+  <script src="gallery.js?v=10"></script>
   <script src="hero-hover.js?v=5"></script>
   <script src="site.js?v=12"></script>
 </body>

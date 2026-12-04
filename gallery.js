@@ -200,4 +200,21 @@
       });
     });
   }
+  // 4. Arrow buttons: play the fly-through animation on click, and when the arrow keys are used
+  function pulse(b) {
+    if (!b || b.disabled) return;
+    b.classList.remove("go");
+    void b.offsetWidth;
+    b.classList.add("go");
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".arrow-btn"), function (b) {
+    b.addEventListener("click", function () { pulse(b); });
+    b.addEventListener("animationend", function () { b.classList.remove("go"); }, true);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    var dir = e.key === "ArrowRight" ? "next" : "prev";
+    var scope = lb.hidden ? document.getElementById("film") : lb;
+    if (scope) pulse(scope.querySelector('.arrow-btn[data-dir="' + dir + '"]'));
+  }, true);
 })();
