@@ -476,7 +476,10 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 
 /* Round arrow buttons, shared by the viewer and the slideshow */
 .arrow-btn { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 1px solid var(--line); border-radius: 50%; overflow: hidden; background: var(--bg); color: var(--ink); cursor: pointer; transition: border-color .25s, background-color .25s, color .25s, opacity .25s; }
-.arrow-btn svg { width: 20px; height: 20px; }
+.arrow-btn svg { width: 20px; height: 20px; transition: translate .3s cubic-bezier(.2, .7, .2, 1); }
+/* on hover the arrow leans the way it points */
+.arrow-btn[data-dir="next"]:hover:not(:disabled) svg { translate: 3px 0; }
+.arrow-btn[data-dir="prev"]:hover:not(:disabled) svg { translate: -3px 0; }
 .arrow-btn:hover { border-color: var(--ink); background: var(--ink); color: var(--bg); }
 .arrow-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .arrow-btn:disabled { opacity: .35; cursor: default; }
