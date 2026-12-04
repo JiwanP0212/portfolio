@@ -186,18 +186,26 @@
       step(e.key === "ArrowRight" ? 1 : -1);
     });
 
-    // Trackpad: a sideways swipe moves one photo. The momentum that follows is ignored until it dies down,
-    // unless the fingers clearly start a fresh swipe. Up and down still scroll the page.
-    var wheelLock = false, wheelTimer = 0, lastMag = 0, lastStep = 0;
+    // Trackpad: a sideways swipe moves one photo, and the momentum that trails after it is ignored.
+    // A new swipe counts the moment it starts, even mid-glide, so quick repeated swipes keep going photo after photo.
+    // A new swipe shows up as the deltas rising again after they had been dying down. Up and down still scroll the page.
+    var wheelOn = false, wheelTimer = 0, peak = 0, trough = 0, fading = false, lastStep = 0;
     scroller.addEventListener("wheel", function (e) {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
       var mag = Math.abs(e.deltaX), now = performance.now();
-      var fresh = wheelLock && mag > 12 && mag > lastMag * 2 && now - lastStep > 260;
-      if ((!wheelLock || fresh) && mag > 3) { step(e.deltaX > 0 ? 1 : -1); lastStep = now; wheelLock = true; }
-      lastMag = mag;
+      if (!wheelOn) {
+        if (mag > 3) { step(e.deltaX > 0 ? 1 : -1); lastStep = now; wheelOn = true; peak = trough = mag; fading = false; }
+      } else if (fading && mag > trough * 1.6 && mag - trough > 6 && now - lastStep > 120) {
+        step(e.deltaX > 0 ? 1 : -1); lastStep = now; peak = trough = mag; fading = false;
+      } else if (!fading && mag >= peak) {
+        peak = trough = mag;
+      } else {
+        trough = Math.min(trough, mag);
+        if (trough < peak * 0.7) fading = true;
+      }
       clearTimeout(wheelTimer);
-      wheelTimer = setTimeout(function () { wheelLock = false; lastMag = 0; }, 160);
+      wheelTimer = setTimeout(function () { wheelOn = false; }, 160);
     }, { passive: false });
 
     // Drag with a mouse, or swipe with a finger: the strip follows, then lets go onto the next photo (or back if the drag was small)
