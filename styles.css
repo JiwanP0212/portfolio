@@ -522,3 +522,9 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 .film-bar { position: absolute; left: var(--pad); right: var(--pad); bottom: 20px; height: 1.5px; background: var(--line); }
 .film-fill { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; }
 @media (max-width: 640px) { .film-on .film { --h: calc(var(--fh) * .62); } .film-track { gap: 8px; } .film-nav { display: none; } }
+
+/* Blocks drop into their grid cells as they scroll into view (site.js marks them).
+   The grid lines stay put; only what sits inside each cell falls in, with a small settle at the end. */
+.drops .drop { opacity: 0; transform: translateY(-36px); }
+.drops .drop.in { opacity: 1; transform: none; transition: opacity .45s ease, transform .85s cubic-bezier(.34, 1.36, .5, 1); }
+@media (prefers-reduced-motion: reduce) { .drops .drop { opacity: 1; transform: none; } }

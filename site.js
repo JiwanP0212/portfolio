@@ -11,6 +11,45 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setHdr);
 
 
+  // Blocks drop into place as they scroll into view, one after another, left to right
+  if (root.classList.contains("drops")) {
+    root.classList.add("drops-on");
+    var sel = [
+      "main .cols > *:not(.work-index):not(.work-list)",
+      "main .project > .media", "main .project-info > *",
+      "main .figures > *", "main .hero-image", "main .full", "main .pull", "main .outcomes > *",
+      "main .acc", "main .heading", "main .view-bar", "main .film"
+    ].join(",");
+    var blocks = Array.prototype.slice.call(document.querySelectorAll(sel)).filter(function (el) {
+      return !el.parentElement.closest(".drop-skip");
+    });
+    // don't animate a block inside another block that already drops
+    blocks = blocks.filter(function (el) { return !blocks.some(function (o) { return o !== el && o.contains(el); }); });
+    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.classList.remove("drops");
+    } else {
+      blocks.forEach(function (el) { el.classList.add("drop"); });
+      var dio = new IntersectionObserver(function (entries) {
+        var k = 0;
+        entries.filter(function (e) { return e.isIntersecting; })
+          .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left; })
+          .forEach(function (e) {
+            var el = e.target;
+            el.style.transitionDelay = Math.min(k++ * 90, 450) + "ms";
+            el.classList.add("in");
+            dio.unobserve(el);
+            el.addEventListener("transitionend", function done(ev) {
+              if (ev.target !== el || ev.propertyName !== "transform") return;
+              el.style.transitionDelay = "";
+              el.classList.remove("drop", "in");      // back to a plain element so hover effects behave as before
+              el.removeEventListener("transitionend", done);
+            });
+          });
+      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.01 });
+      blocks.forEach(function (el) { dio.observe(el); });
+    }
+  }
+
   // Project images drift a little toward the cursor (the zoom itself is CSS)
   if (matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     var media = null;
