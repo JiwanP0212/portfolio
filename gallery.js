@@ -119,7 +119,7 @@
   var film = document.getElementById("film");
   if (film) {
     var scroller = document.getElementById("film-scroll"), track = document.getElementById("film-track");
-    var fill = document.getElementById("film-fill"), fcount = document.getElementById("film-count");
+    var fcount = document.getElementById("film-count");
     var prevBtn = document.getElementById("film-prev"), nextBtn = document.getElementById("film-next");
     var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     var items = shots.map(function (s, i) {
@@ -156,8 +156,7 @@
     function updateFilm() {
       raf2 = 0;
       if (getComputedStyle(film).display === "none") return;
-      var sl = scroller.scrollLeft, max = Math.max(1, scroller.scrollWidth - viewW);
-      fill.style.transform = "scaleX(" + Math.min(1, sl / max) + ")";
+      var sl = scroller.scrollLeft;
       items.forEach(function (o) {
         var off = o.left + o.w / 2 - sl - viewW / 2, t = Math.min(1, Math.abs(off) / (viewW * 0.55));
         var e = t * t * (3 - 2 * t);                 // smooth falloff, gentle: no sudden size jumps while swiping
