@@ -523,8 +523,10 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 .film-fill { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; }
 @media (max-width: 640px) { .film-on .film { --h: calc(var(--fh) * .62); } .film-track { gap: 8px; } .film-nav { display: none; } }
 
-/* Boxes drop into place as you scroll down to them (site.js moves them with the scroll).
-   Each box moves whole, lines and all, sliding down out from under the box above it. */
-.drops-on main .frame { isolation: isolate; }
-.dropslot { position: relative; background: var(--bg); }
-.dropbox { will-change: transform; }
+/* Every box in the grid drops in from above when you scroll down to it (site.js adds the classes).
+   While it falls the box draws its own outline, so it reads as one whole box; once it lands, the shared grid lines take over. */
+.box-wait { opacity: 0; transform: translateY(-64px); }
+.box-fall { position: relative; z-index: 2; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line);
+  animation: box-drop .8s cubic-bezier(.3, 1.25, .5, 1) both; }
+@keyframes box-drop { from { opacity: 0; transform: translateY(-64px); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .box-wait { opacity: 1; transform: none; } .box-fall { animation: none; box-shadow: none; } }

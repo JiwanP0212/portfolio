@@ -11,60 +11,39 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setHdr);
 
 
-  // Boxes drop into place as you scroll down to them. The drop follows the scroll: it starts when a box
-  // comes up from the bottom of the screen and finishes once it has travelled about a third of the way up.
-  // Boxes already on screen when the page opens stay put, and a box that has landed stays landed.
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    var frame = document.querySelector("main .frame");
-    var boxes = [];
-    if (frame) Array.prototype.forEach.call(frame.children, function (el) {
-      if (el.classList.contains("work")) {                 // the home page project list: drop each project, not the whole list
-        Array.prototype.forEach.call(el.querySelectorAll(".work-list > .project"), function (p) { boxes.push(p); });
-      } else boxes.push(el);
-    });
-    var DIST = 110, RANGE = 0.4;
-    var state = boxes.map(function (el) { return { el: el, top: 0, p: 0 }; });
-    var ready = false, dropRaf = 0;
-    function docTop(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }   // ignores transforms
-    function measureDrops() {
-      state.forEach(function (o) { o.top = docTop(o.el); });
-      if (!ready) {
-        ready = true;
-        var seen = window.scrollY + window.innerHeight * 0.95;
-        document.documentElement.classList.add("drops-on");
-        state.forEach(function (o, i) {
-          o.el.classList.add("dropslot");
-          o.el.style.zIndex = state.length - i;            // each box sits above the one after it, so a falling box comes out from underneath
-          if (o.top < seen) o.p = 1; else o.el.classList.add("dropbox");
+  // Every box in the grid drops in from above when you scroll down to it, one after another, left to right.
+  // Boxes already on screen when the page opens stay put. Each box drops once.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    var boxSel = [
+      "main .cols > *:not(.work-index):not(.work-list)",
+      "main .work-index > li", "main .project > .media", "main .project-info > *",
+      "main .back", "main .hero-image", "main .figures > *", "main .full", "main .acc",
+      "main .view-bar", "main .film", "main .gallery-wrap"
+    ].join(",");
+    var boxes = Array.prototype.slice.call(document.querySelectorAll(boxSel));
+    boxes = boxes.filter(function (el) { return !boxes.some(function (o) { return o !== el && o.contains(el); }); });
+    var vh = window.innerHeight;
+    boxes = boxes.filter(function (el) { return el.getBoundingClientRect().top >= vh; });   // on screen at open: leave it alone
+    boxes.forEach(function (el) { el.classList.add("box-wait"); });
+    var bio = new IntersectionObserver(function (entries) {
+      var k = 0;
+      entries.filter(function (en) { return en.isIntersecting; })
+        .sort(function (a, b) { return (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left); })
+        .forEach(function (en) {
+          var el = en.target;
+          bio.unobserve(el);
+          el.style.animationDelay = Math.min(k++ * 80, 480) + "ms";
+          el.classList.remove("box-wait");
+          el.classList.add("box-fall");
+          el.addEventListener("animationend", function done(ev) {
+            if (ev.target !== el) return;
+            el.classList.remove("box-fall");
+            el.style.animationDelay = "";
+            el.removeEventListener("animationend", done);
+          });
         });
-      }
-      paintDrops();
-    }
-    function paintDrops() {
-      dropRaf = 0;
-      var vh = window.innerHeight, y = window.scrollY;
-      var maxY = Math.max(0, document.documentElement.scrollHeight - vh);
-      state.forEach(function (o) {
-        if (o.p >= 1) {
-          if (o.el.classList.contains("dropbox")) { o.el.classList.remove("dropbox"); o.el.style.transform = ""; o.el.style.opacity = ""; }
-          return;
-        }
-        var s0 = o.top - vh, s1 = Math.max(s0 + 40, Math.min(o.top - vh * (1 - RANGE), maxY));
-        o.p = Math.max(o.p, Math.min(1, Math.max(0, (y - s0) / (s1 - s0))));
-        var e = o.p * o.p * (3 - 2 * o.p);                 // eases in and out, so the fall is visible through the middle of the scroll
-        o.el.style.transform = o.p >= 1 ? "" : "translate3d(0," + (-(1 - e) * DIST).toFixed(1) + "px,0)";
-        o.el.style.opacity = o.p >= 1 ? "" : (0.35 + 0.65 * e).toFixed(3);
-        if (o.p >= 1) o.el.classList.remove("dropbox");
-      });
-    }
-    function kickDrops() { if (!dropRaf) dropRaf = requestAnimationFrame(paintDrops); }
-    if (state.length) {
-      window.addEventListener("scroll", kickDrops, { passive: true });
-      window.addEventListener("resize", measureDrops);
-      if (document.readyState === "complete") measureDrops();
-      else window.addEventListener("load", measureDrops);
-      if ("ResizeObserver" in window) new ResizeObserver(function () { if (ready) measureDrops(); }).observe(document.body);
-    }
+    }, { rootMargin: "0px 0px -12% 0px", threshold: 0 });
+    boxes.forEach(function (el) { bio.observe(el); });
   }
 
   // Project images drift a little toward the cursor (the zoom itself is CSS)
