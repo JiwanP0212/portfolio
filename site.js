@@ -11,42 +11,59 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setHdr);
 
 
-  // Blocks drop into place as they scroll into view, one after another, left to right
-  if (root.classList.contains("drops")) {
-    root.classList.add("drops-on");
-    var sel = [
-      "main .cols > *:not(.work-index):not(.work-list)",
-      "main .project > .media", "main .project-info > *",
-      "main .figures > *", "main .hero-image", "main .full", "main .pull", "main .outcomes > *",
-      "main .acc", "main .heading", "main .view-bar", "main .film"
-    ].join(",");
-    var blocks = Array.prototype.slice.call(document.querySelectorAll(sel)).filter(function (el) {
-      return !el.parentElement.closest(".drop-skip");
+  // Boxes drop into place as you scroll down to them. The drop follows the scroll: it starts when a box
+  // comes up from the bottom of the screen and finishes once it has travelled about a third of the way up.
+  // Boxes already on screen when the page opens stay put, and a box that has landed stays landed.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var frame = document.querySelector("main .frame");
+    var boxes = [];
+    if (frame) Array.prototype.forEach.call(frame.children, function (el) {
+      if (el.classList.contains("work")) {                 // the home page project list: drop each project, not the whole list
+        Array.prototype.forEach.call(el.querySelectorAll(".work-list > .project"), function (p) { boxes.push(p); });
+      } else boxes.push(el);
     });
-    // don't animate a block inside another block that already drops
-    blocks = blocks.filter(function (el) { return !blocks.some(function (o) { return o !== el && o.contains(el); }); });
-    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      root.classList.remove("drops");
-    } else {
-      blocks.forEach(function (el) { el.classList.add("drop"); });
-      var dio = new IntersectionObserver(function (entries) {
-        var k = 0;
-        entries.filter(function (e) { return e.isIntersecting; })
-          .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left; })
-          .forEach(function (e) {
-            var el = e.target;
-            el.style.transitionDelay = Math.min(k++ * 90, 450) + "ms";
-            el.classList.add("in");
-            dio.unobserve(el);
-            el.addEventListener("transitionend", function done(ev) {
-              if (ev.target !== el || ev.propertyName !== "transform") return;
-              el.style.transitionDelay = "";
-              el.classList.remove("drop", "in");      // back to a plain element so hover effects behave as before
-              el.removeEventListener("transitionend", done);
-            });
-          });
-      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.01 });
-      blocks.forEach(function (el) { dio.observe(el); });
+    var DIST = 110, RANGE = 0.4;
+    var state = boxes.map(function (el) { return { el: el, top: 0, p: 0 }; });
+    var ready = false, dropRaf = 0;
+    function docTop(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }   // ignores transforms
+    function measureDrops() {
+      state.forEach(function (o) { o.top = docTop(o.el); });
+      if (!ready) {
+        ready = true;
+        var seen = window.scrollY + window.innerHeight * 0.95;
+        document.documentElement.classList.add("drops-on");
+        state.forEach(function (o, i) {
+          o.el.classList.add("dropslot");
+          o.el.style.zIndex = state.length - i;            // each box sits above the one after it, so a falling box comes out from underneath
+          if (o.top < seen) o.p = 1; else o.el.classList.add("dropbox");
+        });
+      }
+      paintDrops();
+    }
+    function paintDrops() {
+      dropRaf = 0;
+      var vh = window.innerHeight, y = window.scrollY;
+      var maxY = Math.max(0, document.documentElement.scrollHeight - vh);
+      state.forEach(function (o) {
+        if (o.p >= 1) {
+          if (o.el.classList.contains("dropbox")) { o.el.classList.remove("dropbox"); o.el.style.transform = ""; o.el.style.opacity = ""; }
+          return;
+        }
+        var s0 = o.top - vh, s1 = Math.max(s0 + 40, Math.min(o.top - vh * (1 - RANGE), maxY));
+        o.p = Math.max(o.p, Math.min(1, Math.max(0, (y - s0) / (s1 - s0))));
+        var e = o.p * o.p * (3 - 2 * o.p);                 // eases in and out, so the fall is visible through the middle of the scroll
+        o.el.style.transform = o.p >= 1 ? "" : "translate3d(0," + (-(1 - e) * DIST).toFixed(1) + "px,0)";
+        o.el.style.opacity = o.p >= 1 ? "" : (0.35 + 0.65 * e).toFixed(3);
+        if (o.p >= 1) o.el.classList.remove("dropbox");
+      });
+    }
+    function kickDrops() { if (!dropRaf) dropRaf = requestAnimationFrame(paintDrops); }
+    if (state.length) {
+      window.addEventListener("scroll", kickDrops, { passive: true });
+      window.addEventListener("resize", measureDrops);
+      if (document.readyState === "complete") measureDrops();
+      else window.addEventListener("load", measureDrops);
+      if ("ResizeObserver" in window) new ResizeObserver(function () { if (ready) measureDrops(); }).observe(document.body);
     }
   }
 
