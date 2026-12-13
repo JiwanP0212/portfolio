@@ -24,11 +24,29 @@
     s.addEventListener("transitionend", function (e) { if (e.propertyName === "opacity") s.style.transitionDelay = ""; });
   });
 
+  // Dots that show which photo you're on: the current one stretches into a pill. Click a dot to jump to that photo.
+  function makeDots(box, n, pick) {
+    var dots = [];
+    for (var i = 0; i < n; i++) (function (i) {
+      var d = document.createElement("button");
+      d.type = "button"; d.className = "dot"; d.setAttribute("aria-label", "Photo " + (i + 1));
+      d.addEventListener("click", function (e) { e.stopPropagation(); pick(i); });
+      box.appendChild(d); dots.push(d);
+    })(i);
+    var on = -1;
+    return function (i) {
+      if (i === on) return;
+      if (dots[on]) { dots[on].classList.remove("on"); dots[on].removeAttribute("aria-current"); }
+      on = i; dots[i].classList.add("on"); dots[i].setAttribute("aria-current", "true");
+    };
+  }
+
   // 2. Viewer
   var lb = document.getElementById("lb");
   var stage = document.getElementById("lb-stage");
   var count = document.getElementById("lb-count");
   var cur = 0, opener = null, closing = 0;
+  var lbDots = makeDots(document.getElementById("lb-dots"), shots.length, function (i) { show(i); });
 
   function content(i) {
     var s = shots[i], img = s.querySelector("img"), ar = s.style.getPropertyValue("--ar") || "1.5";
@@ -50,7 +68,8 @@
     cur = (i + shots.length) % shots.length;
     stage.textContent = "";
     stage.appendChild(content(cur));
-    count.textContent = (cur + 1) + " / " + shots.length;
+    count.textContent = "Photo " + (cur + 1) + " of " + shots.length;
+    lbDots(cur);
     // warm up the neighbours
     [cur + 1, cur - 1].forEach(function (n) {
       var im = shots[(n + shots.length) % shots.length].querySelector("img");
@@ -116,7 +135,8 @@
       return { el: b, img: im ? c : null, left: 0, w: 0 };
     });
 
-    var raf2 = 0, viewW = 0, dragged = false;
+    var raf2 = 0, viewW = 0, dragged = false, shownAt = -1;
+    var filmDots = makeDots(document.getElementById("film-dots"), items.length, function (i) { goTo(i); });
     function measureFilm() {
       if (getComputedStyle(film).display === "none") return;
       viewW = scroller.clientWidth;
@@ -148,7 +168,8 @@
         if (o.img && !calm) o.img.style.transform = "translate3d(" + (-off * 0.025).toFixed(1) + "px,0,0) scale(1.06)";
       });
       var at = nearestIndex();
-      fcount.textContent = (at + 1) + " / " + items.length;
+      if (at !== shownAt) { shownAt = at; fcount.textContent = "Photo " + (at + 1) + " of " + items.length; }
+      filmDots(at);
       prevBtn.disabled = at === 0;
       nextBtn.disabled = at === items.length - 1;
     }

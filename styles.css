@@ -492,13 +492,13 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); }
 .lb-nav.prev { left: clamp(24px, 3vw, 48px); }
 .lb-nav.next { right: clamp(24px, 3vw, 48px); }
-.lb-count { position: absolute; left: 0; right: 0; bottom: 28px; text-align: center; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lb-count { position: absolute; left: 0; right: 0; bottom: 36px; display: flex; justify-content: center; }
 @media (max-width: 640px) {
   .lb-stage { padding: 72px 16px 132px; }
   .lb-nav { top: auto; bottom: 24px; transform: none; }
   .lb-nav.prev { left: auto; right: 84px; }
   .lb-nav.next { right: 20px; }
-  .lb-count { left: 20px; right: auto; bottom: 40px; text-align: left; }
+  .lb-count { left: 20px; right: auto; bottom: 46px; justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { .lb, .lb-item { transition: none; animation: none; } }
 
@@ -530,3 +530,14 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   animation: box-drop .8s cubic-bezier(.3, 1.25, .5, 1) both; }
 @keyframes box-drop { from { opacity: 0; transform: translateY(-64px); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .box-wait { opacity: 1; transform: none; } .box-fall { animation: none; box-shadow: none; } }
+
+/* Photo position dots (slideshow and viewer): small dots, the current photo stretches into a pill */
+.dots { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+.dot { position: relative; width: 6px; height: 6px; padding: 0; border: 0; border-radius: 3px; background: var(--faint); cursor: pointer;
+  transition: width .4s cubic-bezier(.2, .7, .2, 1), background-color .3s; }
+.dot::before { content: ""; position: absolute; inset: -9px -3px; }   /* a bigger hit area than the dot itself */
+.dot:hover { background: var(--muted); }
+.dot.on { width: 26px; background: var(--ink); }
+.dot:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) { .dot { transition: none; } }
