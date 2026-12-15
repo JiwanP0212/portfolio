@@ -540,3 +540,15 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 .dot:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 @media (prefers-reduced-motion: reduce) { .dot { transition: none; } }
+
+/* About cards: the text right under the cursor turns dark and the rest of it goes light, like a spotlight that follows the mouse.
+   about.html sets --sx/--sy on each line of text and adds .spot-on to the card while the cursor is over it. */
+@property --spot-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.acc summary, .acc-body { transition: --spot-r .5s cubic-bezier(.2, .7, .2, 1); }
+.spot-on { --spot-r: 160px; }
+.spot-on .spot {
+  background-image: radial-gradient(circle max(var(--spot-r), 1px) at var(--sx, -999px) var(--sy, -999px), var(--ink) 0%, var(--ink) 30%, var(--faint) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; transition: none;
+}
+.spot-on .spot b { color: transparent; }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About | Jiwan Park</title>
   <meta name="description" content="About Jiwan Park, a UX design student at SCAD.">
-  <link rel="stylesheet" href="styles.css?v=74">
+  <link rel="stylesheet" href="styles.css?v=75">
   <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -110,6 +110,26 @@
             run(from, summary.offsetHeight + body.offsetHeight, true);
           }
         });
+      });
+    })();
+  </script>
+  <script>
+    // Spotlight on the card text: the words near the cursor go dark, the rest go light (mouse only)
+    (function () {
+      if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+      document.querySelectorAll(".acc summary, .acc-body").forEach(function (card) {
+        var texts = Array.prototype.slice.call(card.querySelectorAll("h2, p"));
+        texts.forEach(function (t) { t.classList.add("spot"); });
+        function follow(e) {
+          texts.forEach(function (t) {
+            var r = t.getBoundingClientRect();
+            t.style.setProperty("--sx", (e.clientX - r.left) + "px");
+            t.style.setProperty("--sy", (e.clientY - r.top) + "px");
+          });
+        }
+        card.addEventListener("pointerenter", function (e) { if (e.pointerType !== "mouse") return; follow(e); card.classList.add("spot-on"); });
+        card.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") follow(e); });
+        card.addEventListener("pointerleave", function () { card.classList.remove("spot-on"); });
       });
     })();
   </script>
